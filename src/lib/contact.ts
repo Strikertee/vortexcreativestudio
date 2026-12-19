@@ -24,12 +24,18 @@ export function isServiceValue(value: string): value is ServiceValue {
   return (SERVICE_VALUES as readonly string[]).includes(value)
 }
 
+const DEFAULT_CONTACT_ENDPOINT = 'https://formspree.io/f/mpprjrvw'
+
 /**
  * Public form endpoint configured at build time.
- * See .env.example and README.md for setup details.
+ * Uses the studio's Formspree form by default. Set VITE_CONTACT_FORM_ENDPOINT
+ * to override it, or set it to a blank value to force the email/WhatsApp
+ * fallback. See .env.example and README.md for setup details.
  */
 export function getContactEndpoint(): string {
-  return (import.meta.env.VITE_CONTACT_FORM_ENDPOINT ?? '').trim()
+  return (
+    import.meta.env.VITE_CONTACT_FORM_ENDPOINT ?? DEFAULT_CONTACT_ENDPOINT
+  ).trim()
 }
 
 export function isContactFormConfigured(): boolean {

@@ -4,7 +4,7 @@ A responsive marketing website for **Vortex Creative Studio**, a creative web de
 
 The visual direction is a hybrid of dark-premium and light-editorial: large typography, generous spacing, restrained violet accents, self-hosted fonts, original CSS-built website mockups, and subtle motion that respects `prefers-reduced-motion`.
 
-> **Current status:** the front end is complete and production-buildable, with the confirmed Render production URL `https://vortexcreativestudio.onrender.com`. Contact form delivery is intentionally unconfigured in the repository: set `VITE_CONTACT_FORM_ENDPOINT` in the host's build environment to receive enquiries. Until then the form uses its honest fallback and never claims a message was sent.
+> **Current status:** the front end is complete and production-buildable, with the confirmed Render production URL `https://vortexcreativestudio.onrender.com`. Contact form delivery uses the studio's Formspree endpoint `https://formspree.io/f/mpprjrvw` by default, with the honest email/WhatsApp fallback if delivery is unavailable. Submit a real test enquiry after deployment to confirm messages arrive in the studio inbox.
 
 ---
 
@@ -33,7 +33,7 @@ npm install
 npm run dev       # http://localhost:5173
 ```
 
-Create a `.env` from `.env.example` when you are ready to set the site URL or connect the contact form. The app runs without it.
+The app runs without a `.env` file: the confirmed Render URL and Formspree endpoint are built-in defaults. Copy `.env.example` to `.env` only to override them locally.
 
 ### Scripts
 
@@ -63,17 +63,18 @@ Home and the 404 page are in the initial bundle; the other pages are lazy-loaded
 
 ## Environment variables
 
-Copy `.env.example` to `.env` for local use and set the same variables in your hosting provider's build settings.
+The production defaults are built into the code, so no environment variables are required. Copy `.env.example` to `.env` to override them locally, and set optional overrides in your hosting provider's build settings.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `VITE_SITE_URL` | `https://vortexcreativestudio.onrender.com` | Public origin used by `src/lib/seo.ts` for canonical, Open Graph and Twitter URLs. No trailing slash is required. Change only if moving to a confirmed custom domain. |
-| `VITE_CONTACT_FORM_ENDPOINT` | _(empty)_ | Public form endpoint (for example a Formspree endpoint). Blank activates the built-in email/WhatsApp fallback. |
+| `VITE_CONTACT_FORM_ENDPOINT` | `https://formspree.io/f/mpprjrvw` | Public Formspree endpoint used for contact form delivery. Override it to use another form, or set it blank to force the built-in email/WhatsApp fallback. |
 
 Notes:
 
-- Only `VITE_`-prefixed variables are exposed to the browser. **Never** put secrets, SMTP passwords, or private API keys in them.
+- Only `VITE_`-prefixed variables are exposed to the browser. A Formspree form ID is public by design, so it appears in the built JavaScript; **never** put secrets, SMTP passwords, or private API keys in `VITE_` variables.
 - Vite inlines these values at **build time**. After changing them, rebuild/redeploy; restart the dev server for local changes to apply.
+- `getContactEndpoint()` in `src/lib/contact.ts` uses the studio Formspree endpoint when `VITE_CONTACT_FORM_ENDPOINT` is omitted, honors an override when set, and activates the fallback when it is set to a blank value.
 - The confirmed Render URL is the built-in fallback in `src/lib/seo.ts` and is also used in the static HTML and SEO files. If you move to a custom domain, update `VITE_SITE_URL` and the static files that Vite does not process. See [SEO and launch checklist](#seo-and-launch-checklist).
 
 ---
@@ -101,7 +102,7 @@ The form decides what to show based only on the real result returned by `submitC
 
 | Condition | What the visitor sees |
 | --- | --- |
-| No endpoint configured | **“Almost there — nothing was sent yet.”** — clearly states nothing was submitted, and offers prefilled **Open email draft** and **Send on WhatsApp** links. Going back to the form keeps everything the visitor typed. |
+| Endpoint disabled (`VITE_CONTACT_FORM_ENDPOINT` set blank) | **“Almost there — nothing was sent yet.”** — clearly states nothing was submitted, and offers prefilled **Open email draft** and **Send on WhatsApp** links. Going back to the form keeps everything the visitor typed. |
 | Endpoint returns a 2xx response | **“Message sent.”** confirmation with the sender's name, focus moved to the confirmation card, and the form reset. |
 | Endpoint returns a non-2xx response | **“Message not sent.”** with a clear error detail from the response JSON when available (for example, the first `errors[0].message`), otherwise a generic delivery message. Prefilled fallback links are shown and details are kept. |
 | Network failure / endpoint unreachable | **“Message not sent.”** explaining the form service could not be reached and suggesting a connection check. Prefilled fallback links are shown and details are kept. |
@@ -129,13 +130,17 @@ The endpoint receives a `POST` with `Content-Type: application/json` and `Accept
 - `_subject` and `_gotcha` follow Formspree conventions; other services may ignore them. The hidden `company` honeypot blocks automated fills before sending, and the payload also carries `_gotcha` for Formspree's server-side spam check.
 - Fallback links use `mailto:vortex.webstudio3@gmail.com` and `https://wa.me/2349072837245` with the subject/message prefilled from the visitor's entries.
 
-### Connecting Formspree (or a compatible endpoint)
+### Formspree endpoint
 
-1. Create a form in [Formspree](https://formspree.io/) and copy its endpoint, e.g. `https://formspree.io/f/your-form-id`.
-2. Set `VITE_CONTACT_FORM_ENDPOINT` in `.env` locally and in your host's environment variables.
+The studio's Formspree endpoint is `https://formspree.io/f/mpprjrvw`. It is the built-in default in `src/lib/contact.ts` and `.env.example`, so no hosting environment variable is required for delivery.
+
+To replace or rotate the form later:
+
+1. Create or select a form in [Formspree](https://formspree.io/) and copy its endpoint, e.g. `https://formspree.io/f/your-form-id`.
+2. Update `DEFAULT_CONTACT_ENDPOINT` in `src/lib/contact.ts` and `.env.example`, or set `VITE_CONTACT_FORM_ENDPOINT` in the host's build environment.
 3. Rebuild and redeploy.
-4. Submit a real test enquiry and confirm the email arrives; also test a network error if practical.
-5. If your provider restricts allowed domains, add your production domain.
+4. Submit a real test enquiry through `/contact` and confirm the email arrives in the studio inbox; also test a network error if practical.
+5. If Formspree restricts allowed domains, add `vortexcreativestudio.onrender.com`.
 
 A Formspree form ID is a public endpoint by design, so it appears in the built JavaScript. This is normal for static form services; use the provider's spam controls and keep secrets out of the repo. If you use a different service, it needs to accept JSON `POST` requests and allow CORS from your site's origin, or you can adjust the request shape in `src/lib/contact.ts`.
 
@@ -198,7 +203,7 @@ Launch and future domain changes:
 
 ## Deployment
 
-The site is a static single-page application deployed as a Render Static Site at `https://vortexcreativestudio.onrender.com`. Use build command `npm ci && npm run build`, output directory `dist`, and Node `20.19+` or `22.12+` (`NODE_VERSION=22.12.0` works). Set `VITE_SITE_URL=https://vortexcreativestudio.onrender.com` (also the built-in fallback) and `VITE_CONTACT_FORM_ENDPOINT` (if using an endpoint) in the build environment before deploying.
+The site is a static single-page application deployed as a Render Static Site at `https://vortexcreativestudio.onrender.com`. Use build command `npm ci && npm run build`, output directory `dist`, and Node `20.19+` or `22.12+` (`NODE_VERSION=22.12.0` works). The confirmed origin and Formspree endpoint are built-in defaults, so no environment variables are required; set `VITE_SITE_URL`, `VITE_CONTACT_FORM_ENDPOINT`, or both only to override those defaults.
 
 SPA routing must be configured on the host so deep links such as `/website-design`, `/portfolio#growing-brand-website`, or `/contact?service=author-website` work on refresh:
 
@@ -217,11 +222,11 @@ Hosting steps:
 
 1. Connect the repository (or upload `dist/` after building) with branch `main`, build command `npm ci && npm run build`, and publish directory `dist`.
 2. Confirm the host uses a Vite 8-compatible Node version.
-3. Add the environment variables for the production build.
-4. Confirm the SPA rewrite/fallback rule is active, then verify deep-link refreshes (`/about`, `/contact`), a 404 URL, the contact form delivery or fallback, and the live canonical/OG URLs.
+3. Add any optional environment overrides for the production build (none are required for the current Render URL and Formspree endpoint).
+4. Confirm the SPA rewrite/fallback rule is active, then verify deep-link refreshes (`/about`, `/contact`), a 404 URL, the contact form delivery by submitting a real test enquiry and confirming receipt, and the live canonical/OG URLs.
 5. Re-run the build after any environment change; Vite bakes variables at build time.
 
-No backend, database, or secrets are included.
+No backend, database, or secrets are included; contact form delivery is handled by Formspree.
 
 ---
 
@@ -277,13 +282,14 @@ vortexcreativestudio/
 
 ## Verification
 
-Final checks run against the repositioned production build:
+Checks run during repositioning and production rollout:
 
 | Check | Result |
 | --- | --- |
 | `npm run lint` | Pass — 0 warnings, 0 errors across 40 files. |
-| `npm run build` | Pass — TypeScript check and Vite production build, with `VITE_CONTACT_FORM_ENDPOINT` left blank in the final `dist/`. |
-| Headless Chrome QA | Pass — 1,471 checks at 320, 390, 768, 1024, and 1440 px covering routes, 404 handling, metadata/canonical/OG tags, responsive overflow, images, links, anchor deep links, mobile menu, keyboard controls, FAQ accordions, portfolio filters, reduced motion, service preselection, and the unconfigured fallback form. |
+| `npm run build` | Pass — TypeScript check and Vite production build verified during repositioning; the current source deploys with Render's `npm ci && npm run build`. |
+| Headless Chrome QA | Pass — 1,471 checks at 320, 390, 768, 1024, and 1440 px covering routes, 404 handling, metadata/canonical/OG tags, responsive overflow, images, links, anchor deep links, mobile menu, keyboard controls, FAQ accordions, portfolio filters, reduced motion, service preselection, and the fallback form in blank-endpoint mode. |
 | Mock-endpoint form QA | Pass — 43 checks for pending state, 2xx success payload, 422 and 500 error handling, network failure, fallback links, resets, Back retention, and honeypot blocking. |
+| Live contact endpoint | `https://formspree.io/f/mpprjrvw` responds and its CORS preflight permits JSON `POST` requests from `https://vortexcreativestudio.onrender.com`. |
 
-The mock-endpoint run used a temporary local server and a test-only build with `VITE_CONTACT_FORM_ENDPOINT` set. The final `dist/` was rebuilt without an endpoint and rechecked with the unconfigured suite. No real enquiry was transmitted; live form delivery still requires configuring `VITE_CONTACT_FORM_ENDPOINT` as described above.
+The repositioning QA used temporary mock servers and test-only builds. The production configuration now uses the studio's Formspree endpoint by default; no automated real enquiry was sent. Submit a real test enquiry through `/contact` and confirm receipt in the studio inbox.
