@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Sitemap for Vortex Creative Studio.
+  TODO: Replace https://your-domain.com with your live domain before launch
+  (and keep VITE_SITE_URL in your build environment in sync).
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://your-domain.com/</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://your-domain.com/website-design</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://your-domain.com/portfolio</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://your-domain.com/about</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://your-domain.com/contact</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+</urlset>

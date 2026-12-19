@@ -1,0 +1,8 @@
+# Vortex Creative Studio — robots.txt
+# Allow all search engines to crawl the public site.
+
+User-agent: *
+Allow: /
+
+# TODO: Replace https://your-domain.com with your live domain before launch.
+Sitemap: https://your-domain.com/sitemap.xml
