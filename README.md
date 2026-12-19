@@ -4,7 +4,7 @@ A responsive marketing website for **Vortex Creative Studio**, a creative web de
 
 The visual direction is a hybrid of dark-premium and light-editorial: large typography, generous spacing, restrained violet accents, self-hosted fonts, original CSS-built website mockups, and subtle motion that respects `prefers-reduced-motion`.
 
-> **Current status:** the front end is complete and production-buildable. Two launch inputs are intentionally left as honest placeholders until the business confirms them: the **production domain** (do not invent one) and the **contact form delivery endpoint** (the form never claims a message was sent when no endpoint is configured).
+> **Current status:** the front end is complete and production-buildable, with the confirmed Render production URL `https://vortexcreativestudio.onrender.com`. Contact form delivery is intentionally unconfigured in the repository: set `VITE_CONTACT_FORM_ENDPOINT` in the host's build environment to receive enquiries. Until then the form uses its honest fallback and never claims a message was sent.
 
 ---
 
@@ -67,14 +67,14 @@ Copy `.env.example` to `.env` for local use and set the same variables in your h
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `VITE_SITE_URL` | `https://your-domain.com` | Public origin used by `src/lib/seo.ts` for canonical, Open Graph and Twitter URLs. No trailing slash is required. |
+| `VITE_SITE_URL` | `https://vortexcreativestudio.onrender.com` | Public origin used by `src/lib/seo.ts` for canonical, Open Graph and Twitter URLs. No trailing slash is required. Change only if moving to a confirmed custom domain. |
 | `VITE_CONTACT_FORM_ENDPOINT` | _(empty)_ | Public form endpoint (for example a Formspree endpoint). Blank activates the built-in email/WhatsApp fallback. |
 
 Notes:
 
 - Only `VITE_`-prefixed variables are exposed to the browser. **Never** put secrets, SMTP passwords, or private API keys in them.
 - Vite inlines these values at **build time**. After changing them, rebuild/redeploy; restart the dev server for local changes to apply.
-- `VITE_SITE_URL` updates client-rendered metadata, but some files are static and must be updated by hand. See [SEO and launch checklist](#seo-and-launch-checklist).
+- The confirmed Render URL is the built-in fallback in `src/lib/seo.ts` and is also used in the static HTML and SEO files. If you move to a custom domain, update `VITE_SITE_URL` and the static files that Vite does not process. See [SEO and launch checklist](#seo-and-launch-checklist).
 
 ---
 
@@ -181,14 +181,16 @@ Implemented:
 - `public/og-image.jpg`, generated at `1200×630`.
 - Semantic landmarks (`header`, `main`, `section`, `footer`), one `h1` per page, labelled navigation and controls, skip link, descriptive alt text, lazy-loaded non-critical images, and reduced-motion support.
 
-Before launch, replace the domain placeholders. `https://your-domain.com` is **not** a real domain and is used only until the production domain is confirmed:
+The confirmed production origin is `https://vortexcreativestudio.onrender.com`. It is already set in the runtime SEO fallback (`src/lib/seo.ts`), `index.html` (canonical, `og:url`, `og:image`, `twitter:image`, JSON-LD `url` and `logo`), `public/robots.txt` (`Sitemap:` line), and `public/sitemap.xml`.
 
-1. Set `VITE_SITE_URL` in `.env` and in the host's build environment.
-2. Replace `https://your-domain.com` in `index.html` (canonical, `og:url`, `og:image`, `twitter:image`, JSON-LD `url` and `logo`).
-3. Replace it in `public/robots.txt` (`Sitemap:` line) and in every `<loc>` in `public/sitemap.xml`.
+Launch and future domain changes:
+
+1. Set `VITE_SITE_URL=https://vortexcreativestudio.onrender.com` in `.env` and in the host's build environment for clarity; if a custom domain is confirmed later, update it in both places and in the files below.
+2. Keep `index.html` in sync (canonical, `og:url`, `og:image`, `twitter:image`, JSON-LD `url` and `logo`).
+3. Keep `public/robots.txt` (`Sitemap:` line) and every `<loc>` in `public/sitemap.xml` in sync.
 4. Update sitemap `lastmod` dates when content changes.
 5. Replace `public/og-image.jpg` if you want a different social preview image (keep it `1200×630`).
-6. Deploy, then validate canonical/OG URLs with your live domain and submit the sitemap in Search Console.
+6. After each deployment, confirm the live canonical/OG URLs and deep-link routing, then submit the sitemap in Search Console.
 
 **Note on social crawlers:** route-level metadata is applied on the client after JavaScript loads. Most social preview scrapers do not execute JavaScript, so they will read the static defaults in `index.html` (for example, the home title/description and static OG image). If rich per-route social cards matter later, add a prerender/SSG step or populate static HTML per route at build time.
 
@@ -196,10 +198,11 @@ Before launch, replace the domain placeholders. `https://your-domain.com` is **n
 
 ## Deployment
 
-The site is a static single-page application. Build command `npm run build`, output directory `dist`. Set `VITE_SITE_URL` and `VITE_CONTACT_FORM_ENDPOINT` (if using an endpoint) in the build environment before deploying.
+The site is a static single-page application deployed as a Render Static Site at `https://vortexcreativestudio.onrender.com`. Use build command `npm ci && npm run build`, output directory `dist`, and Node `20.19+` or `22.12+` (`NODE_VERSION=22.12.0` works). Set `VITE_SITE_URL=https://vortexcreativestudio.onrender.com` (also the built-in fallback) and `VITE_CONTACT_FORM_ENDPOINT` (if using an endpoint) in the build environment before deploying.
 
-SPA routing config is included so deep links such as `/website-design`, `/portfolio#growing-brand-website`, or `/contact?service=author-website` work on refresh:
+SPA routing must be configured on the host so deep links such as `/website-design`, `/portfolio#growing-brand-website`, or `/contact?service=author-website` work on refresh:
 
+- **Render**: in the static site's **Redirects/Rewrites** settings, add a **Rewrite** rule with Source Path `/*` and Destination Path `/index.html`.
 - **Netlify** (and Cloudflare Pages): `public/_redirects` is copied to `dist/_redirects` and rewrites unknown paths to `/index.html` with a `200`.
 - **Vercel**: `vercel.json` rewrites paths to `/index.html`; static files are served first.
 - **Generic static host / nginx / Apache**: configure the server to fall back to `/index.html` for paths that are not real files. Example nginx:
@@ -212,13 +215,13 @@ SPA routing config is included so deep links such as `/website-design`, `/portfo
 
 Hosting steps:
 
-1. Connect the repository (or upload `dist/` after building).
-2. Use build command `npm run build` and publish/output directory `dist`. Node `20.19+` or `22.12+` is required by Vite 8.
+1. Connect the repository (or upload `dist/` after building) with branch `main`, build command `npm ci && npm run build`, and publish directory `dist`.
+2. Confirm the host uses a Vite 8-compatible Node version.
 3. Add the environment variables for the production build.
-4. Deploy, then verify a deep link refresh (`/about`, `/contact`), a 404 URL, the contact form delivery or fallback, and the live canonical/OG URLs.
-5. Re-run the build after any `.env` change; Vite bakes variables at build time.
+4. Confirm the SPA rewrite/fallback rule is active, then verify deep-link refreshes (`/about`, `/contact`), a 404 URL, the contact form delivery or fallback, and the live canonical/OG URLs.
+5. Re-run the build after any environment change; Vite bakes variables at build time.
 
-Not assuming a host or domain: no backend, database, or secrets are included.
+No backend, database, or secrets are included.
 
 ---
 
@@ -231,8 +234,8 @@ vortexcreativestudio/
 │  ├─ logo/                      # Optimized 320×320 copy of the approved logo
 │  ├─ favicon-32.png, favicon-48.png, apple-touch-icon.png, icon-192.png, icon-512.png
 │  ├─ og-image.jpg               # 1200×630 social preview
-│  ├─ robots.txt                 # Domain placeholder in Sitemap line
-│  ├─ sitemap.xml                # Five public routes, domain placeholder
+│  ├─ robots.txt                 # Sitemap URL for the Render production origin
+│  ├─ sitemap.xml                # Five public routes on the Render production origin
 │  ├─ site.webmanifest
 │  └─ _redirects                 # SPA fallback for Netlify / Cloudflare Pages
 ├─ src/

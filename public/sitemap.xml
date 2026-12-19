@@ -1,28 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   Sitemap for Vortex Creative Studio.
-  TODO: Replace https://your-domain.com with your live domain before launch
-  (and keep VITE_SITE_URL in your build environment in sync).
+  Production URL: https://vortexcreativestudio.onrender.com
+  Keep VITE_SITE_URL in your build environment in sync.
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://your-domain.com/</loc>
+    <loc>https://vortexcreativestudio.onrender.com/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
-    <loc>https://your-domain.com/website-design</loc>
+    <loc>https://vortexcreativestudio.onrender.com/website-design</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
-    <loc>https://your-domain.com/portfolio</loc>
+    <loc>https://vortexcreativestudio.onrender.com/portfolio</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
-    <loc>https://your-domain.com/about</loc>
+    <loc>https://vortexcreativestudio.onrender.com/about</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
-    <loc>https://your-domain.com/contact</loc>
+    <loc>https://vortexcreativestudio.onrender.com/contact</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
 </urlset>

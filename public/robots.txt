@@ -4,5 +4,4 @@
 User-agent: *
 Allow: /
 
-# TODO: Replace https://your-domain.com with your live domain before launch.
-Sitemap: https://your-domain.com/sitemap.xml
+Sitemap: https://vortexcreativestudio.onrender.com/sitemap.xml
